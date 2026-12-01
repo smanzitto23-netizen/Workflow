@@ -1,0 +1,20 @@
+WORKFLOW – SINCRONIZZAZIONE CLOUD PERSONALE
+
+IMPORTANTE: la sincronizzazione cloud non è attiva finché non completi la configurazione qui sotto. Non caricare dati giudiziari o informazioni riservate su un servizio cloud personale senza aver prima verificato autorizzazioni e regole del tuo ufficio/amministrazione.
+
+1) Crea un progetto personale su https://supabase.com/ (regione UE, se disponibile). Conserva in luogo sicuro la password dell'account.
+2) Nel progetto apri SQL Editor > New query. Copia tutto il contenuto del file supabase_setup.sql, esegui lo script.
+3) In Project Settings > API (o Connect) copia Project URL e la chiave pubblica anon/publishable. NON usare mai la service_role/secret key nel browser.
+4) Pubblica su GitHub Pages i quattro file aggiornati: index.html, app.js, style.css, sw.js.
+5) Apri Workflow, vai in Impostazioni > Sincronizzazione cloud personale. Inserisci URL e chiave pubblica, premi Salva configurazione.
+6) Inserisci email e password e premi Crea account. Conferma l'email se richiesto. Poi accedi.
+7) Al primo accesso, i dati locali di quel browser vengono copiati nel cloud se l'archivio cloud è vuoto. Se nel cloud esistono già dati, questi sostituiscono i dati locali del dispositivo.
+8) Sugli altri dispositivi apri la stessa app, inserisci URL e chiave, accedi con lo stesso account: i dati vengono caricati dal cloud.
+
+NOTE IMPORTANTI
+- RLS limita la riga al solo utente autenticato; ogni account vede solo il proprio archivio.
+- Il codice conserva anche una copia locale nel browser.
+- Il salvataggio cloud è automatico dopo le modifiche, con un breve ritardo.
+- Usa un solo dispositivo alla volta durante le modifiche: questa prima versione non gestisce conflitti simultanei tra dispositivi; prevale l'ultimo salvataggio.
+- Continua a esportare periodicamente un backup JSON da Impostazioni.
+- Il cloud sincronizza l'archivio dei dati; promemoria/notifiche e installazione PWA restano specifici del dispositivo/browser.
