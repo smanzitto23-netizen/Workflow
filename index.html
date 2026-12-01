@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7c3f12"><link rel="manifest" href="manifest.json">
-<title>WORKFLOW – Gestione fascicoli</title><link rel="stylesheet" href="style.css?v=20261201-stats1">
+<title>WORKFLOW – Gestione fascicoli</title><link rel="stylesheet" href="style.css?v=20261201-stats2">
 </head>
 <body>
 <header class="topbar"><div><div class="brand">WORK<span>FLOW</span></div><div class="subtitle">Gestione fascicoli e attività d'ufficio</div></div><button id="installBtn" class="ghost hidden">Installa</button></header>
@@ -44,7 +44,7 @@
 </main></div>
 <dialog id="caseDialog"><form id="caseForm"><div class="modalhead"><h2 id="caseDialogTitle">Nuovo fascicolo</h2><button type="button" class="x" data-close>×</button></div><input type="hidden" id="caseId">
 <div class="formgrid">
-<label>N.R.G. *<input id="nrg" required placeholder="Es. 1234/2026"></label><label>Consigliere relatore<input id="judge" placeholder="Nome e cognome"></label>
+<label>N.R.G. *<input id="nrg" required placeholder="Es. 1234/2026"></label><label>Anno di assegnazione *<select id="assignmentYear" required></select></label><label>Consigliere relatore<input id="judge" placeholder="Nome e cognome"></label>
 <label class="full">Rito applicabile<select id="caseRite" required><option value="post">Post-Cartabia</option><option value="ante">Ante-Cartabia</option></select></label>
 <div id="postFields" class="formgrid full">
 <label>Data udienza discussione orale<input id="hearing" type="date"></label>
@@ -63,5 +63,5 @@
 <div class="modalactions"><button type="button" class="danger" id="deleteCase">Elimina</button><button class="primary" type="submit">Salva fascicolo</button></div></form></dialog>
 <dialog id="minuteDialog"><form id="minuteForm" method="dialog"><div class="modalhead"><h2 id="minuteDialogTitle">Nuova verbalizzazione</h2><button type="button" class="x" data-close>×</button></div><input type="hidden" id="minuteId"><div class="formgrid"><label>Data udienza *<input type="date" id="minuteDate" required></label><label>Magistrato<input id="minuteJudge"></label><label>Sezione<input id="minuteSection"></label><label>Tipologia<select id="minuteType"><option>Udienze civili</option><option>Altro</option></select></label><label class="full">Note<textarea id="minuteNotes" rows="2"></textarea></label></div><div class="modalactions"><button type="button" class="danger" id="deleteMinute">Elimina</button><button class="primary" type="submit">Salva</button></div></form></dialog>
 <dialog id="turnDialog"><form id="turnForm" method="dialog"><div class="modalhead"><h2>Prossimo turno</h2><button type="button" class="x" data-close>×</button></div><div class="formgrid"><label>Data del prossimo turno *<input type="date" id="turnDate" required></label><label>Magistrato<input id="turnJudge"></label><label class="full">Note<textarea id="turnNotes" rows="2"></textarea></label></div><div class="modalactions"><button class="primary" type="submit">Salva turno</button></div></form></dialog>
-<div id="toast" role="status"></div><script src="app.js?v=20261201-stats1"></script>
+<div id="toast" role="status"></div><script src="app.js?v=20261201-stats2"></script>
 </body></html>
