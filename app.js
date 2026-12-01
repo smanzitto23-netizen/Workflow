@@ -8,10 +8,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('it-IT'):'—';
 const days=d=>Math.ceil((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
 const isAnte=c=>c.rite==='ante';
-const taskList=c=>isAnte(c)?[{key:'sheetDone',label:'Scheda del processo/sentenza'},{key:'anteDraftDone',label:'Bozza di sentenza consegnata'},{key:'maximDone',label:'Massima'}]:[{key:'hearingDone',label:'Udienza svolta'},{key:'sheetDone',label:'Scheda del processo/sentenza'},{key:'draftDone',label:'Bozza di sentenza consegnata'},{key:'postMaximDone',label:'Massima redatta'}];
+const taskList=c=>isAnte(c)?[{key:'sheetDone',label:'Scheda del processo/sentenza'},{key:'anteDraftDone',label:'Bozza di sentenza consegnata'},{key:'maximDone',label:'Massima'}]:[{key:'hearingDone',label:'Udienza svolta'},{key:'conclusionalNotesDone',label:'Termine deposito note difensive conclusionali'},{key:'sheetDone',label:'Scheda del processo/sentenza'},{key:'draftDone',label:'Bozza di sentenza consegnata'},{key:'postMaximDone',label:'Massima redatta'}];
 const doneCount=c=>taskList(c).filter(t=>c[t.key]).length;
 const isComplete=c=>doneCount(c)===taskList(c).length;
-const caseDates=c=>isAnte(c)?[{date:c.precConclusions,key:'precDone',label:'Udienza di precisazione delle conclusioni'},{date:c.conclusionsDue,key:'conclusionsDone',label:'Deposito comparse conclusionali'},{date:c.repliesDue,key:'repliesDone',label:'Deposito memorie di replica'},{date:c.anteJudgmentDue,key:'anteJudgmentDone',label:'Deposito sentenza'}]:[{date:c.hearing,key:'hearingDone',label:'Udienza di discussione orale'},{date:c.judgmentDue,key:'judgmentDone',label:'Deposito sentenza'}];
+const caseDates=c=>isAnte(c)?[{date:c.precConclusions,key:'precDone',label:'Udienza di precisazione delle conclusioni'},{date:c.conclusionsDue,key:'conclusionsDone',label:'Deposito comparse conclusionali'},{date:c.repliesDue,key:'repliesDone',label:'Deposito memorie di replica'},{date:c.anteJudgmentDue,key:'anteJudgmentDone',label:'Deposito sentenza'}]:[{date:c.hearing,key:'hearingDone',label:'Udienza di discussione orale'},{date:c.conclusionalNotesDue,key:'conclusionalNotesDone',label:'Termine deposito note difensive conclusionali'},{date:c.judgmentDue,key:'judgmentDueDone',label:'Deposito sentenza'}];
 const allDeadlines=()=>db.cases.flatMap(c=>caseDates(c).filter(x=>x.date&&!c[x.key]).map(x=>({...x,nrg:c.nrg,judge:c.judge,rite:c.rite}))).sort((a,b)=>a.date.localeCompare(b.date));
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===v));window.scrollTo(0,0);render()}
@@ -28,18 +28,18 @@ $('caseRite').onchange=toggleRiteFields;
 function openCase(c=null){
  $('caseForm').reset();$('caseId').value=c?.id||'';$('caseDialogTitle').textContent=c?'Modifica fascicolo':'Nuovo fascicolo';$('deleteCase').style.display=c?'inline-block':'none';
  $('caseRite').value=c?.rite||'post';$('assignmentYear').value=c?.assignmentYear||((c?.createdAt||new Date().toISOString()).slice(0,4));
- const fields=['nrg','judge','hearing','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue','notes'];
+ const fields=['nrg','judge','hearing','conclusionalNotesDue','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue','notes'];
  fields.forEach(k=>{const el=$(k);if(el)el.value=c?.[k]||''});
- const checks=['hearingDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','precDone','conclusionsDone','repliesDone','anteJudgmentDone'];
+ const checks=['hearingDone','conclusionalNotesDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','precDone','conclusionsDone','repliesDone','anteJudgmentDone'];
  checks.forEach(k=>{const el=$(k);if(el)el.checked=!!c?.[k]});
  toggleRiteFields();const dlg=$('caseDialog');if(dlg&&typeof dlg.showModal==='function')dlg.showModal();else toast('Il modulo non è supportato da questo browser')
 }
 $('caseForm').onsubmit=e=>{
  e.preventDefault();if(!$('nrg').value.trim()){ $('nrg').focus();toast('Inserisci il numero N.R.G.');return;}if(!$('assignmentYear').value){$('assignmentYear').focus();toast('Indica l’anno di assegnazione');return;}let id=$('caseId').value,previous=id?db.cases.find(x=>x.id===id):null;
  let c={id:id||crypto.randomUUID(),createdAt:previous?.createdAt||new Date().toISOString(),nrg:$('nrg').value.trim(),assignmentYear:$('assignmentYear').value,judge:$('judge').value.trim(),rite:$('caseRite').value,notes:$('notes').value};
- const fields=['hearing','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue'];
+ const fields=['hearing','conclusionalNotesDue','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue'];
  fields.forEach(k=>{const el=$(k);if(el)c[k]=el.value});
- const checks=['hearingDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','precDone','conclusionsDone','repliesDone','anteJudgmentDone'];
+ const checks=['hearingDone','conclusionalNotesDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','precDone','conclusionsDone','repliesDone','anteJudgmentDone'];
  checks.forEach(k=>{const el=$(k);if(el)c[k]=el.checked});
  c.taskDates={...(previous?.taskDates||{})};
  checks.forEach(k=>{const el=$(k);if(!el)return;if(el.checked){if(!previous?.[k])c.taskDates[k]=today();else if(previous?.taskDates?.[k])c.taskDates[k]=previous.taskDates[k]}else delete c.taskDates[k]});
@@ -91,8 +91,9 @@ function renderStats(){
  const draftCount=cases.filter(c=>{let k=isAnte(c)?'anteDraftDone':'draftDone';return c[k]&&inRange(taskCompletionDate(c,k))}).length;
  const maximCount=cases.filter(c=>{let k=isAnte(c)?'maximDone':'postMaximDone';return c[k]&&inRange(taskCompletionDate(c,k))}).length;
  const hearingCount=cases.filter(c=>!isAnte(c)&&c.hearingDone&&inRange(taskCompletionDate(c,'hearingDone'))).length;
- $('statsCards').innerHTML=stat('Fascicoli inseriti',created.length,'nel periodo')+stat('Fascicoli con attività',activityCases.length,'attività registrate nel periodo')+stat('Schede del processo',sheetCount,'conteggio unico per entrambi i riti')+stat('Bozze consegnate',draftCount,'ante e post-Cartabia aggregate')+stat('Massime redatte',maximCount,'ante e post-Cartabia aggregate')+stat('Udienze svolte',hearingCount,'rito post-Cartabia');
- const metrics=[['Schede del processo',sheetCount,activityCases.length],['Bozze di sentenza consegnate',draftCount,activityCases.length],['Massime redatte',maximCount,activityCases.length],['Udienze svolte',hearingCount,activityCases.length]];
+ const conclusionalNotesCount=cases.filter(c=>!isAnte(c)&&c.conclusionalNotesDone&&inRange(taskCompletionDate(c,'conclusionalNotesDone'))).length;
+ $('statsCards').innerHTML=stat('Fascicoli inseriti',created.length,'nel periodo')+stat('Fascicoli con attività',activityCases.length,'attività registrate nel periodo')+stat('Schede del processo',sheetCount,'conteggio unico per entrambi i riti')+stat('Bozze consegnate',draftCount,'ante e post-Cartabia aggregate')+stat('Massime redatte',maximCount,'ante e post-Cartabia aggregate')+stat('Udienze svolte',hearingCount,'rito post-Cartabia')+stat('Termini note conclusionali',conclusionalNotesCount,'rito post-Cartabia');
+ const metrics=[['Schede del processo',sheetCount,activityCases.length],['Bozze di sentenza consegnate',draftCount,activityCases.length],['Massime redatte',maximCount,activityCases.length],['Udienze svolte',hearingCount,activityCases.length],['Termini note conclusionali',conclusionalNotesCount,activityCases.length]];
  $('completionBars').innerHTML=metrics.map(([label,n,den])=>{let p=den?Math.round(n/den*100):0;return `<div class="barline"><div><span>${label}</span><b>${n}</b></div><div class="bar"><span style="width:${p}%"></span></div></div>`}).join('');
  const judges={};created.forEach(c=>{let j=c.judge||'Non indicato';judges[j]=(judges[j]||0)+1});
  $('byJudge').innerHTML=Object.entries(judges).sort((a,b)=>b[1]-a[1]).map(([j,n])=>`<div class="row"><strong>${esc(j)}</strong><span class="pill">${n} fascicoli</span></div>`).join('')||'<div class="empty">Nessun fascicolo nel periodo.</div>';
@@ -110,7 +111,7 @@ $('notifyBtn').onclick=async()=>{if(!('Notification'in window)){toast('Notifiche
 function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let seen=JSON.parse(localStorage.getItem('workflow_notified')||'{}'),rem=db.settings.reminders||[7,3,1,0];allDeadlines().forEach(d=>{let n=days(d.date),key=d.nrg+'|'+d.key+'|'+d.date;if(rem.includes(n)&&!seen[key]){new Notification('WORKFLOW – Scadenza',{body:`${d.label}: ${d.nrg} (${n===0?'oggi':'tra '+n+' giorni'})`});seen[key]=today()}});if(db.turn?.date){let n=days(db.turn.date),key='turn|'+db.turn.date;if(rem.includes(n)&&!seen[key]){new Notification('WORKFLOW – Turno di verbalizzazione',{body:`Prossimo turno ${n===0?'oggi':'tra '+n+' giorni'}${db.turn.judge?' · '+db.turn.judge:''}`});seen[key]=today()}}localStorage.setItem('workflow_notified',JSON.stringify(seen))}
 $('saveSettings').onclick=()=>{db.settings.reminders=[7,3,1,0].filter(n=>$('reminder'+n).checked);save();toast('Preferenze salvate')};
 $('exportBtn').onclick=()=>download('workflow-backup-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
-$('csvBtn').onclick=()=>{let cols=['nrg','judge','rite','hearing','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue','hearingDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','notes'];let lines=[cols.join(';'),...db.cases.map(c=>cols.map(k=>'"'+String(c[k]??'').replace(/"/g,'""')+'"').join(';'))];download('workflow-fascicoli-'+today()+'.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
+$('csvBtn').onclick=()=>{let cols=['nrg','judge','rite','hearing','conclusionalNotesDue','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue','hearingDone','conclusionalNotesDone','sheetDone','draftDone','postMaximDone','anteDraftDone','maximDone','notes'];let lines=[cols.join(';'),...db.cases.map(c=>cols.map(k=>'"'+String(c[k]??'').replace(/"/g,'""')+'"').join(';'))];download('workflow-fascicoli-'+today()+'.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.cases)||!Array.isArray(x.minutes))throw Error();if(confirm('Importare il backup? I dati attuali saranno sostituiti.')){db=x;save();toast('Backup importato')}}catch{toast('File di backup non valido')}e.target.value=''};
 $('clearBtn').onclick=()=>{if(confirm('Attenzione: cancellare definitivamente tutti i dati salvati in questo browser?')){localStorage.removeItem(STORE);db={cases:[],minutes:[],turn:null,settings:{reminders:[7,3,1,0]}};save();toast('Dati locali cancellati')}};
