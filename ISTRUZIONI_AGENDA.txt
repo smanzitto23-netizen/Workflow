@@ -1,0 +1,19 @@
+WORKFLOW – AGGIORNAMENTO AGENDA
+
+Contenuto da pubblicare su GitHub:
+- index.html
+- app.js
+- style.css
+- sw.js
+
+Installazione:
+1. Sostituire nel repository i quattro file con quelli contenuti in questo pacchetto.
+2. Confermare con Commit changes.
+3. Attendere la pubblicazione GitHub Pages.
+4. Aprire Workflow e aggiornare la pagina (Ctrl+F5 su computer; su iPhone chiudere e riaprire la pagina/app, poi ricaricare).
+
+Non eseguire nuovamente supabase_setup.sql e non modificare le impostazioni Supabase: la tabella e l'autenticazione già configurate restano valide.
+
+La sezione Agenda aggiunge il campo "agenda" al documento JSON già sincronizzato in workflow_data. Le annotazioni sono salvate per data, localmente e nel cloud tramite la sincronizzazione già attiva. Le annotazioni esistenti, i fascicoli, le scadenze, le verbalizzazioni e le preferenze non vengono cancellati.
+
+Dopo aver scritto un'annotazione, attendere qualche secondo e controllare in Impostazioni che lo stato cloud indichi la sincronizzazione completata. Per caricare le modifiche su un altro dispositivo, ricaricare Workflow dopo la sincronizzazione.
