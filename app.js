@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 const STORE='workflow_v1';
 let db=JSON.parse(localStorage.getItem(STORE)||'{"cases":[],"minutes":[],"turn":null,"settings":{"reminders":[7,3,1,0]}}');
-const save=()=>{localStorage.setItem(STORE,JSON.stringify(db));render()};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(db));render()}catch(err){console.error(err);toast('Errore nel salvataggio: memoria browser non disponibile')}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('it-IT'):'—';
 const days=d=>Math.ceil((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
@@ -31,7 +31,7 @@ function openCase(c=null){
  toggleRiteFields();$('caseDialog').showModal()
 }
 $('caseForm').onsubmit=e=>{
- e.preventDefault();let id=$('caseId').value,previous=id?db.cases.find(x=>x.id===id):null;
+ e.preventDefault();if(!$('nrg').value.trim()){ $('nrg').focus();toast('Inserisci il numero N.R.G.');return;}let id=$('caseId').value,previous=id?db.cases.find(x=>x.id===id):null;
  let c={id:id||crypto.randomUUID(),createdAt:previous?.createdAt||new Date().toISOString(),nrg:$('nrg').value.trim(),judge:$('judge').value.trim(),rite:$('caseRite').value,notes:$('notes').value};
  const fields=['hearing','notesDue','judgmentDue','precConclusions','conclusionsDue','repliesDue','anteJudgmentDue'];
  fields.forEach(k=>c[k]=$(k).value);
