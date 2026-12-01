@@ -43,7 +43,7 @@
 <label class="full">Rito applicabile<select id="caseRite" required><option value="post">Post-Cartabia</option><option value="ante">Ante-Cartabia</option></select></label>
 <div id="postFields" class="formgrid full">
 <label>Data udienza discussione orale<input id="hearing" type="date"></label>
-<label>Scadenza note difensive conclusionali<input id="notesDue" type="date"></label>
+
 <label>Scadenza deposito sentenza<input id="judgmentDue" type="date"></label>
 </div>
 <div id="anteFields" class="formgrid full hidden">
@@ -51,10 +51,10 @@
 <label>Deposito comparse conclusionali<input id="conclusionsDue" type="date"></label>
 <label>Deposito memorie di replica<input id="repliesDue" type="date"></label>
 <label>Scadenza deposito sentenza<input id="anteJudgmentDue" type="date"></label>
-<div class="checklist full"><h3>Adempimenti rito ante-Cartabia</h3><label><input type="checkbox" id="processSheetDone"> Scheda del processo redatta</label><label><input type="checkbox" id="anteDraftDone"> Bozza di sentenza predisposta/consegnata</label><label><input type="checkbox" id="maximDone"> Massima redatta</label></div>
+<div class="checklist full"><h3>Adempimenti rito ante-Cartabia</h3><label><input type="checkbox" id="anteDraftDone"> Bozza di sentenza consegnata</label><label><input type="checkbox" id="maximDone"> Massima redatta</label></div>
 </div>
-<label class="full">Annotazioni<textarea id="notes" rows="2" placeholder="Annotazioni facoltative"></textarea></label></div>
-<div id="postChecklist" class="checklist"><h3>Adempimenti rito post-Cartabia</h3><label><input type="checkbox" id="hearingDone"> Udienza svolta</label><label><input type="checkbox" id="notesDone"> Note difensive conclusionali depositate</label><label><input type="checkbox" id="sheetDone"> Scheda di sentenza redatta</label><label><input type="checkbox" id="draftDone"> Bozza della sentenza consegnata</label><label><input type="checkbox" id="postMaximDone"> Massima redatta</label></div>
+<div class="checklist full"><h3>Adempimento comune</h3><label><input type="checkbox" id="sheetDone"> Scheda del processo/sentenza redatta</label></div><label class="full">Annotazioni<textarea id="notes" rows="2" placeholder="Annotazioni facoltative"></textarea></label></div>
+<div id="postChecklist" class="checklist"><h3>Adempimenti rito post-Cartabia</h3><label><input type="checkbox" id="hearingDone"> Udienza svolta</label><label><input type="checkbox" id="draftDone"> Bozza di sentenza consegnata</label><label><input type="checkbox" id="postMaximDone"> Massima redatta</label></div>
 <div class="modalactions"><button type="button" class="danger" id="deleteCase">Elimina</button><button class="primary" type="submit">Salva fascicolo</button></div></form></dialog>
 <dialog id="minuteDialog"><form id="minuteForm" method="dialog"><div class="modalhead"><h2 id="minuteDialogTitle">Nuova verbalizzazione</h2><button type="button" class="x" data-close>×</button></div><input type="hidden" id="minuteId"><div class="formgrid"><label>Data udienza *<input type="date" id="minuteDate" required></label><label>Magistrato<input id="minuteJudge"></label><label>Sezione<input id="minuteSection"></label><label>Tipologia<select id="minuteType"><option>Udienze civili</option><option>Altro</option></select></label><label class="full">Note<textarea id="minuteNotes" rows="2"></textarea></label></div><div class="modalactions"><button type="button" class="danger" id="deleteMinute">Elimina</button><button class="primary" type="submit">Salva</button></div></form></dialog>
 <dialog id="turnDialog"><form id="turnForm" method="dialog"><div class="modalhead"><h2>Prossimo turno</h2><button type="button" class="x" data-close>×</button></div><div class="formgrid"><label>Data del prossimo turno *<input type="date" id="turnDate" required></label><label>Magistrato<input id="turnJudge"></label><label class="full">Note<textarea id="turnNotes" rows="2"></textarea></label></div><div class="modalactions"><button class="primary" type="submit">Salva turno</button></div></form></dialog>
