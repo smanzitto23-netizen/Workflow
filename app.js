@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 const STORE='workflow_v1';
-let db=JSON.parse(localStorage.getItem(STORE)||'{"cases":[],"minutes":[],"turn":null,"settings":{"reminders":[7,3,1,0]}}');
+let db;
+try { db=JSON.parse(localStorage.getItem(STORE)||'{"cases":[],"minutes":[],"turn":null,"settings":{"reminders":[7,3,1,0]}}'); }
+catch(err) { console.error('WORKFLOW: dati locali non leggibili',err); db={"cases":[],"minutes":[],"turn":null,"settings":{"reminders":[7,3,1,0]}}; }
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(db));render()}catch(err){console.error(err);toast('Errore nel salvataggio: memoria browser non disponibile')}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('it-IT'):'—';
@@ -16,7 +18,7 @@ function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle(
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-document.querySelectorAll('[data-action="new-case"]').forEach(b=>b.onclick=()=>openCase());
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-action="new-case"]');if(btn){e.preventDefault();try{openCase()}catch(err){console.error(err);toast('Impossibile aprire il modulo: '+err.message)}}});
 document.querySelectorAll('[data-action="new-minute"]').forEach(b=>b.onclick=()=>openMinute());
 document.querySelectorAll('[data-action="set-turn"]').forEach(b=>b.onclick=()=>openTurn());
 function toggleRiteFields(){let ante=$('caseRite').value==='ante';$('anteFields').classList.toggle('hidden',!ante);$('postFields').classList.toggle('hidden',ante);$('postChecklist').classList.toggle('hidden',ante)}
@@ -72,6 +74,6 @@ function download(name,data,type){let a=document.createElement('a'),u=URL.create
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.cases)||!Array.isArray(x.minutes))throw Error();if(confirm('Importare il backup? I dati attuali saranno sostituiti.')){db=x;save();toast('Backup importato')}}catch{toast('File di backup non valido')}e.target.value=''};
 $('clearBtn').onclick=()=>{if(confirm('Attenzione: cancellare definitivamente tutti i dati salvati in questo browser?')){localStorage.removeItem(STORE);db={cases:[],minutes:[],turn:null,settings:{reminders:[7,3,1,0]}};save();toast('Dati locali cancellati')}};
 let installPrompt;$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden')});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(err=>console.warn('WORKFLOW SW:',err)));
 [7,3,1,0].forEach(n=>{let el=$('reminder'+n);if(el)el.checked=(db.settings.reminders||[7,3,1,0]).includes(n)});
 render();checkReminders();setInterval(checkReminders,60*60*1000);
