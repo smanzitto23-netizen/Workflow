@@ -37,3 +37,6 @@
 .signed{color:#16803c;font-weight:800}
 .unsigned{color:#a6530b;font-weight:800}
 #minuteCaseCount{max-width:100%;}
+
+/* Pulsante di modifica del riquadro prossimo turno */
+.turn-edit{margin-top:14px;display:flex;justify-content:flex-end}
