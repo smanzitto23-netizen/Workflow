@@ -1,0 +1,13 @@
+WORKFLOW – Aggiornamento campo Collegio
+
+Nella sezione Verbalizzazioni, il campo “Magistrato” è stato rinominato “Collegio” in inserimento, modifica e storico.
+
+La modifica è solo di etichetta: il dato continua a essere conservato nella proprietà già esistente e non richiede migrazioni o modifiche SQL. I record già salvati restano compatibili. La sincronizzazione Supabase, la modifica/eliminazione delle verbalizzazioni e la firma del ruolino restano invariate.
+
+ISTRUZIONI
+1. Estrai il contenuto dello ZIP.
+2. Copia index.html, app.js, style.css e sw.js nella radice del repository GitHub, sostituendo i file omonimi.
+3. Esegui il commit/push.
+4. Riapri l'app e forza l'aggiornamento con Ctrl+F5 (su iPhone chiudi e riapri la PWA dopo aver atteso la pubblicazione).
+
+Non eseguire SQL, non cancellare i dati del browser e non modificare la configurazione Supabase. L'indirizzo dell'app resta invariato.
