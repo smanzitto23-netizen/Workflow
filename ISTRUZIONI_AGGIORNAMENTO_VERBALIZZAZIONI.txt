@@ -1,18 +1,5 @@
-WORKFLOW – Aggiornamento verbalizzazioni (modifica udienze e firma ruolino)
+WORKFLOW v5 – Eliminazione verbalizzazioni
 
-Sostituire nel repository GitHub, nella cartella principale, i quattro file:
-- index.html
-- app.js
-- style.css
-- sw.js
+Novità: nella sezione Verbalizzazioni, ogni udienza già registrata presenta i pulsanti Modifica ed Elimina. L'eliminazione richiede conferma e viene salvata tramite la normale procedura di salvataggio, inclusa la sincronizzazione cloud configurata. Resta disponibile anche il comando Elimina all'interno della finestra di modifica.
 
-Modifiche:
-- Le verbalizzazioni già registrate possono essere aperte dal pulsante “Modifica” nello storico e aggiornate.
-- In “Nuova verbalizzazione” il campo “Firma del ruolino” NON viene mostrato.
-- Dopo aver registrato l'udienza, riaprire la verbalizzazione con “Modifica”: apparirà “Firma del ruolino”, che può essere spuntato quando la firma è stata effettuata.
-- Lo stato della firma viene salvato insieme alla verbalizzazione e sincronizzato tramite la configurazione Supabase già presente.
-- Restano disponibili numero dei fascicoli ad udienza, note, storico e statistiche.
-
-Non occorre eseguire SQL né modificare la configurazione Supabase.
-Prima di sostituire i file, conservare comunque una copia di backup del repository.
-Dopo il commit su GitHub, ricaricare l'app: su desktop Ctrl+F5; su iPhone chiudere e riaprire WORKFLOW.
+Aggiornamento: estrarre lo ZIP e sostituire nella radice del repository i file index.html, app.js, style.css e sw.js. Non caricare la cartella contenitore. Eseguire il commit e ricaricare il sito con Ctrl+F5. Non è necessario eseguire SQL o modificare la configurazione Supabase.
