@@ -65,8 +65,27 @@ $('deleteCase').onclick=()=>{let id=$('caseId').value;if(id&&confirm('Eliminare 
 function openMinute(m=null){$('minuteForm').reset();$('minuteId').value=m?.id||'';$('minuteDialogTitle').textContent=m?'Modifica verbalizzazione':'Nuova verbalizzazione';$('deleteMinute').style.display=m?'inline-block':'none';$('minuteRollSignedWrap').classList.toggle('hidden',!m);$('minuteDate').value=m?.date||today();$('minuteJudge').value=m?.judge||'';$('minuteSection').value=m?.section||'';$('minuteType').value=m?.type||'Udienze civili';$('minuteCaseCount').value=Number.isInteger(Number(m?.caseCount))?Math.max(0,Number(m.caseCount)):0;$('minuteRollSigned').checked=!!m?.rollSigned;$('minuteNotes').value=m?.notes||'';$('minuteDialog').showModal()}
 $('minuteForm').onsubmit=e=>{e.preventDefault();let id=$('minuteId').value,m={id:id||crypto.randomUUID(),date:$('minuteDate').value,judge:$('minuteJudge').value,section:$('minuteSection').value,type:$('minuteType').value,caseCount:Math.max(0,parseInt($('minuteCaseCount').value||'0',10)||0),rollSigned:$('minuteRollSigned').checked,notes:$('minuteNotes').value};let i=db.minutes.findIndex(x=>x.id===id);if(i>=0)db.minutes[i]=m;else db.minutes.push(m);db.minutes.sort((a,b)=>b.date.localeCompare(a.date));$('minuteDialog').close();save();toast('Verbalizzazione salvata')};
 $('deleteMinute').onclick=()=>{let id=$('minuteId').value;if(id&&confirm('Eliminare questa verbalizzazione?')){db.minutes=db.minutes.filter(x=>x.id!==id);$('minuteDialog').close();save()}};
-function openTurn(){$('turnDate').value=db.turn?.date||'';$('turnJudge').value=db.turn?.judge||'';$('turnNotes').value=db.turn?.notes||'';$('turnDialog').showModal()}
+function openTurn(){$('turnDate').value=db.turn?.date||'';$('turnJudge').value=db.turn?.judge||'';$('turnNotes').value=db.turn?.notes||'';$('deleteTurn').style.display=db.turn?.date?'inline-block':'none';$('turnDialog').showModal()}
 $('turnForm').onsubmit=e=>{e.preventDefault();db.turn={date:$('turnDate').value,judge:$('turnJudge').value,notes:$('turnNotes').value};$('turnDialog').close();save();toast('Prossimo turno aggiornato')};
+$('deleteTurn').onclick=()=>{
+ if(!db.turn?.date)return;
+ const turnDate=db.turn.date;
+ const turnJudge=String(db.turn.judge||'').trim().toLocaleLowerCase('it-IT');
+ const linkedMinutes=db.minutes.filter(m=>m.date===turnDate&&String(m.judge||'').trim().toLocaleLowerCase('it-IT')===turnJudge);
+ const message=linkedMinutes.length
+  ? `Eliminare il turno del ${fmt(turnDate)} e la relativa verbalizzazione dallo storico? Verranno eliminate ${linkedMinutes.length} verbalizzazioni associate per data e Collegio. L'operazione non può essere annullata.`
+  : `Eliminare il turno programmato del ${fmt(turnDate)}? Non è stata trovata una verbalizzazione con la stessa data e lo stesso Collegio.`;
+ if(confirm(message)){
+  db.turn=null;
+  if(linkedMinutes.length){
+   const linkedIds=new Set(linkedMinutes.map(m=>m.id));
+   db.minutes=db.minutes.filter(m=>!linkedIds.has(m.id));
+  }
+  $('turnDialog').close();
+  save();
+  toast(linkedMinutes.length?'Turno e verbalizzazione eliminati':'Turno programmato eliminato');
+ }
+};
 function stat(label,value,sub=''){return `<div class="stat"><div class="label">${label}</div><strong>${value}</strong><small>${sub}</small></div>`}
 function deadlineRow(d){let n=days(d.date),p=n<0?`In ritardo di ${-n} gg`:n===0?'Oggi':`Tra ${n} giorni`;return `<div class="row deadline-row"><div><strong>${esc(d.label)} · ${esc(d.nrg||'')}</strong><small>${fmt(d.date)}${d.judge?' · '+esc(d.judge):''}${d.rite==='ante'?' · Ante-Cartabia':' · Post-Cartabia'}</small><label class="deadline-check"><input type="checkbox" data-deadline-case="${esc(d.caseId)}" data-deadline-key="${esc(d.key)}" ${d.completed?'checked':''}> Completata</label></div><span class="pill ${d.completed?'green':n<0?'red':n<=3?'amber':''}">${d.completed?'Eseguito':p}</span></div>`}
 function renderHome(){let cs=db.cases,dl=allDeadlines();$('summaryCards').innerHTML=stat('Fascicoli totali',cs.length)+stat('In lavorazione',cs.filter(c=>!isComplete(c)).length)+stat('Completati',cs.filter(isComplete).length)+stat('Scadenze superate',dl.filter(d=>!d.completed&&days(d.date)<0).length);
