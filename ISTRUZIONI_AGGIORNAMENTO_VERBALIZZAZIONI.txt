@@ -1,0 +1,16 @@
+WORKFLOW – Aggiornamento verbalizzazioni
+
+File da sostituire nel repository GitHub (cartella principale):
+- index.html
+- app.js
+- style.css
+- sw.js
+
+Novità:
+- In Nuova/Modifica verbalizzazione è disponibile il campo numerico "Numero fascicoli ad udienza".
+- È disponibile la casella "Ruolino cartaceo firmato".
+- Nello storico vengono mostrati numero fascicoli e stato del ruolino.
+- Nelle schede riepilogative viene mostrato il totale dei fascicoli ad udienza registrati.
+- I dati sono salvati nella struttura già sincronizzata con Supabase: non occorre eseguire SQL né modificare la configurazione cloud.
+
+Dopo la sostituzione, eseguire Commit changes su GitHub e ricaricare l'app. Su desktop usare Ctrl+F5; su iPhone chiudere e riaprire Workflow.

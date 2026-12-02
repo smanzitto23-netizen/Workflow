@@ -32,3 +32,8 @@
  .agenda-daynum{font-size:12px}.agenda-today-label{font-size:8px}
  .agenda-day textarea{min-height:72px;padding:2px;font-size:10px;line-height:1.25}
 }
+
+/* Stato del ruolino cartaceo nella sezione verbalizzazioni */
+.signed{color:#16803c;font-weight:800}
+.unsigned{color:#a6530b;font-weight:800}
+#minuteCaseCount{max-width:100%;}
