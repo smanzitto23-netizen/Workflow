@@ -136,7 +136,9 @@ function renderAgenda(){
   const day=i-offset+1;
   if(day<1||day>total){html+='<div class="agenda-day agenda-empty" aria-hidden="true"></div>';continue}
   const key=agendaDateKey(y,m,day),value=db.agenda[key]||'',isToday=key===today();
-  html+=`<div class="agenda-day${isToday?' agenda-today':''}"><div class="agenda-dayhead"><span class="agenda-daynum">${day}</span>${isToday?'<span class="agenda-today-label">Oggi</span>':''}</div><textarea data-agenda-date="${key}" aria-label="Annotazioni del ${day} ${title.textContent}" placeholder="Aggiungi un'annotazione…">${esc(value)}</textarea></div>`;
+  const dayDeadlines=allDeadlines().filter(item=>item.date===key);
+  const deadlineHtml=dayDeadlines.map(item=>`<div class="agenda-deadline${item.completed?' agenda-deadline-done':''}" title="${esc(item.label)} · ${esc(item.nrg)}"><span class="agenda-deadline-status">${item.completed?'✓':'•'}</span><span class="agenda-deadline-text"><strong>${esc(item.nrg||'Fascicolo')}</strong><small>${esc(item.label)}</small></span></div>`).join('');
+  html+=`<div class="agenda-day${isToday?' agenda-today':''}"><div class="agenda-dayhead"><span class="agenda-daynum">${day}</span>${isToday?'<span class="agenda-today-label">Oggi</span>':''}</div>${deadlineHtml?`<div class="agenda-deadlines" aria-label="Scadenze del giorno">${deadlineHtml}</div>`:''}<textarea data-agenda-date="${key}" aria-label="Annotazioni del ${day} ${title.textContent}" placeholder="Aggiungi un'annotazione…">${esc(value)}</textarea></div>`;
  }
  grid.innerHTML=html;
  grid.querySelectorAll('[data-agenda-date]').forEach(area=>area.addEventListener('input',()=>{
