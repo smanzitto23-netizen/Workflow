@@ -92,7 +92,36 @@ function renderHome(){let cs=db.cases,dl=allDeadlines();$('summaryCards').innerH
  $('homeDeadlines').innerHTML=dl.slice(0,5).map(deadlineRow).join('')||'<div class="empty">Nessuna scadenza aperta.</div>';
  $('recentCases').innerHTML=cs.slice(0,5).map(c=>`<div class="row"><div><strong>${esc(c.nrg)}</strong><small>${esc(c.judge||'Consigliere non indicato')} · ${isAnte(c)?'Rito ante-Cartabia':'Rito post-Cartabia'} · ${doneCount(c)}/${taskList(c).length} adempimenti</small></div><span class="pill ${isComplete(c)?'green':''}">${isComplete(c)?'Completato':'In lavorazione'}</span></div>`).join('')||'<div class="empty">Inserisci il tuo primo fascicolo.</div>';
  $('nextTurn').innerHTML=db.turn?.date?`<div class="date">${fmt(db.turn.date)}</div><strong>${esc(db.turn.judge||'Collegio da indicare')}</strong><p class="muted">${days(db.turn.date)>=0?'Mancano '+days(db.turn.date)+' giorni':'Turno passato: aggiorna la data.'}</p>${db.turn.notes?`<small>${esc(db.turn.notes)}</small>`:''}<div class="turn-edit"><button class="secondary" type="button" data-action="set-turn">Modifica turno</button></div>`:'<div class="empty">Non hai ancora impostato il prossimo turno.<br><button class="secondary" data-action="set-turn">Imposta prossimo turno</button></div>'}
-function renderCases(){let q=$('caseSearch').value.toLowerCase(),f=$('caseFilter').value;let cs=db.cases.filter(c=>(c.nrg+' '+c.assignmentYear+' '+c.judge+' '+(c.rite||'')).toLowerCase().includes(q));if(f==='open')cs=cs.filter(c=>!isComplete(c));if(f==='done')cs=cs.filter(isComplete);if(f==='late')cs=cs.filter(c=>caseDates(c).some(d=>d.date&&!c[d.key]&&days(d.date)<0));$('caseList').innerHTML=cs.map(c=>{let p=Math.round(doneCount(c)/taskList(c).length*100),dates=caseDates(c);let next=dates.filter(x=>x.date).map(x=>`${x.label}: ${fmt(x.date)}`).join(' · ');return `<article class="casecard" data-id="${c.id}"><h3>${esc(c.nrg)} <span class="pill">Anno assegnazione: ${esc(c.assignmentYear||((c.createdAt||'').slice(0,4)))}</span> <span class="pill">${isAnte(c)?'Rito ante-Cartabia':'Rito post-Cartabia'}</span></h3><p>${esc(c.judge||'Consigliere relatore non indicato')}</p><div class="progress"><span style="width:${p}%"></span></div><small>${p}% · ${doneCount(c)}/${taskList(c).length} adempimenti completati</small><p style="margin-top:8px">${esc(next)}</p></article>`}).join('')||'<div class="empty">Nessun fascicolo trovato.</div>';document.querySelectorAll('.casecard').forEach(el=>el.onclick=()=>openCase(db.cases.find(c=>c.id===el.dataset.id)))}
+function renderCases(){
+ let q=$('caseSearch').value.toLowerCase(),f=$('caseFilter').value;
+ let cs=db.cases.filter(c=>(c.nrg+' '+c.assignmentYear+' '+c.judge+' '+(c.rite||'')).toLowerCase().includes(q));
+ if(f==='open')cs=cs.filter(c=>!isComplete(c));
+ if(f==='done')cs=cs.filter(isComplete);
+ if(f==='late')cs=cs.filter(c=>caseDates(c).some(d=>d.date&&!c[d.key]&&days(d.date)<0));
+ const groups={};
+ cs.forEach(c=>{
+  const year=String(c.assignmentYear||((c.createdAt||'').slice(0,4))||'Anno non indicato');
+  (groups[year]??=[]).push(c);
+ });
+ const years=Object.keys(groups).sort((a,b)=>{
+  if(a==='Anno non indicato')return 1;
+  if(b==='Anno non indicato')return -1;
+  return Number(b)-Number(a);
+ });
+ $('caseList').innerHTML=years.length?years.map((year,index)=>`
+  <details class="case-year-group"${index===0?' open':''}>
+   <summary class="case-year-heading">
+    <span>Anno ${esc(year)}</span>
+    <span class="case-year-count">${groups[year].length} ${groups[year].length===1?'fascicolo':'fascicoli'}</span>
+   </summary>
+   <div class="case-year-list">${groups[year].map(c=>{
+    let p=Math.round(doneCount(c)/taskList(c).length*100),dates=caseDates(c);
+    let next=dates.filter(x=>x.date).map(x=>`${x.label}: ${fmt(x.date)}`).join(' · ');
+    return `<article class="casecard" data-id="${c.id}"><h3>${esc(c.nrg)} <span class="pill">${isAnte(c)?'Rito ante-Cartabia':'Rito post-Cartabia'}</span></h3><p>${esc(c.judge||'Consigliere relatore non indicato')}</p><div class="progress"><span style="width:${p}%"></span></div><small>${p}% · ${doneCount(c)}/${taskList(c).length} adempimenti completati</small><p style="margin-top:8px">${esc(next)}</p></article>`;
+   }).join('')}</div>
+  </details>`).join(''):'<div class="empty">Nessun fascicolo trovato.</div>';
+ document.querySelectorAll('.casecard').forEach(el=>el.onclick=()=>openCase(db.cases.find(c=>c.id===el.dataset.id)));
+}
 function renderDeadlines(){$('deadlineList').innerHTML=allDeadlines().map(deadlineRow).join('')||'<div class="empty">Nessuna scadenza registrata.</div>';document.querySelectorAll('[data-deadline-case]').forEach(ch=>ch.onchange=()=>{let c=db.cases.find(x=>x.id===ch.dataset.deadlineCase);if(!c)return;c[ch.dataset.deadlineKey]=ch.checked;save();toast(ch.checked?'Scadenza segnata come eseguita':'Completamento rimosso')})}
 function renderCalendar(){let m=$('calendarMonth').value||today().slice(0,7);$('calendarMonth').value=m;let ev=[];db.cases.forEach(c=>caseDates(c).forEach(({label,date})=>{if(date&&date.startsWith(m))ev.push({date,label,nrg:c.nrg,rite:c.rite})}));if(db.turn?.date?.startsWith(m))ev.push({date:db.turn.date,label:'Turno verbalizzazione',nrg:db.turn.judge||''});db.minutes.filter(x=>x.date.startsWith(m)).forEach(x=>ev.push({date:x.date,label:'Verbalizzazione effettuata',nrg:x.judge||''}));ev.sort((a,b)=>a.date.localeCompare(b.date));$('calendarEvents').innerHTML=ev.map(x=>`<div class="row"><div><strong>${esc(x.label)} · ${esc(x.nrg)}</strong><small>${fmt(x.date)}${x.rite?' · '+(x.rite==='ante'?'Rito ante-Cartabia':'Rito post-Cartabia'):''}</small></div></div>`).join('')||'<div class="empty">Nessun evento nel mese selezionato.</div>'}
 let agendaMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);

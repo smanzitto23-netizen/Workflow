@@ -40,3 +40,14 @@
 
 /* Pulsante di modifica del riquadro prossimo turno */
 .turn-edit{margin-top:14px;display:flex;justify-content:flex-end}
+
+/* Raggruppamento fascicoli per anno di assegnazione */
+.case-year-group{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:12px;overflow:hidden}
+.case-year-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none;font-weight:800;color:var(--ink);background:#fff8ef}
+.case-year-heading::-webkit-details-marker{display:none}
+.case-year-heading:after{content:'＋';font-size:18px;color:var(--accent)}
+.case-year-group[open]>.case-year-heading:after{content:'−'}
+.case-year-count{margin-left:auto;margin-right:8px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.case-year-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.case-year-list .casecard{margin:0;min-width:0}
+@media(max-width:760px){.case-year-list{grid-template-columns:1fr}.case-year-heading{padding:13px}}
